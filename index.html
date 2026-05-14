@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1280">
+<title>백연감소(방지) 코일 자동계산 시스템 — SJMO·SJMO-A·SJCO·SJXO Series</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f1f5f9; --bg2:#e2e8f0;
+    --panel:#ffffff; --line:#e2e8f0; --ink:#0f172a; --ink2:#334155;
+    --muted:#64748b; --muted2:#94a3b8;
+    --brand:#1e40af; --brand2:#1d4ed8; --brand-soft:#dbeafe;
+    --ok:#047857; --ok-soft:#d1fae5; --ok-bg:#ecfdf5;
+    --warn:#b45309; --warn-soft:#fef3c7; --warn-bg:#fffbeb;
+    --bad:#b91c1c; --bad-soft:#fee2e2; --bad-bg:#fef2f2;
+    --p1:#1d4ed8; --p2:#dc2626; --p3:#059669; --p4:#9333ea;
+    --in:#fef9e7;
+    --shadow: 0 1px 2px rgba(15,23,42,0.04), 0 4px 12px rgba(15,23,42,0.06);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+    font-family:'Noto Sans KR','Inter','Pretendard',-apple-system,BlinkMacSystemFont,
+                'Apple SD Gothic Neo','Malgun Gothic','맑은 고딕',sans-serif;
+    font-size:13.5px;line-height:1.5;
+    font-feature-settings:'tnum' 1;
+    -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility}
+  .app{max-width:1540px;margin:0 auto;padding:18px}
+  header.topbar{display:flex;align-items:center;justify-content:space-between;
+    background:linear-gradient(135deg,#1e3a8a 0%,#1d4ed8 60%,#2563eb 100%);
+    color:#fff;border-radius:14px;padding:16px 22px;margin-bottom:14px;box-shadow:var(--shadow)}
+  header.topbar .left{display:flex;align-items:center;gap:14px}
+  header.topbar .logo{width:42px;height:42px;border-radius:10px;background:rgba(255,255,255,0.18);
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;letter-spacing:-0.5px}
+  header.topbar h1{margin:0;font-size:18px;font-weight:700;letter-spacing:-0.3px}
+  header.topbar h1 small{display:block;font-weight:400;opacity:0.85;font-size:12px;margin-top:3px;letter-spacing:0}
+  header.topbar .right{display:flex;gap:8px;align-items:center}
+  header.topbar .pill{background:rgba(255,255,255,0.18);padding:5px 12px;border-radius:999px;font-size:11.5px;font-weight:500}
+  header.topbar .btn-print{background:#fff;color:var(--brand);padding:8px 16px;border-radius:8px;font-weight:700;font-size:12.5px;cursor:pointer;border:none;font-family:inherit;display:flex;align-items:center;gap:6px;transition:all 0.15s}
+  header.topbar .btn-print:hover{background:#f1f5f9;transform:translateY(-1px)}
+  .grid{display:grid;grid-template-columns:360px 1fr;gap:14px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:var(--shadow)}
+  .panel h2{font-size:13px;margin:0 0 12px;color:var(--brand);font-weight:700;
+    padding-bottom:8px;border-bottom:2px solid var(--brand);letter-spacing:-0.2px;
+    display:flex;align-items:center;gap:8px}
+  .panel h2 .ico{display:inline-flex;width:22px;height:22px;border-radius:6px;background:var(--brand-soft);
+    color:var(--brand);align-items:center;justify-content:center;font-size:13px;font-weight:700}
+  .panel h3{font-size:12px;color:var(--ink2);margin:14px 0 8px;font-weight:600;letter-spacing:-0.1px;
+    padding-left:8px;border-left:3px solid var(--brand)}
+  .row{display:grid;grid-template-columns:140px 1fr 44px;gap:6px;margin:4px 0;align-items:center}
+  .row label{color:var(--ink2);font-size:12px;font-weight:500}
+  .row input,.row select{
+    width:100%;padding:6px 9px;border:1px solid #cbd5e1;border-radius:6px;
+    font-size:12.5px;background:var(--in);font-family:inherit;text-align:right;
+    transition:border-color 0.15s, box-shadow 0.15s;font-weight:500;color:var(--ink)}
+  .row input:focus,.row select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(29,78,216,0.15)}
+  .row .u{color:var(--muted);font-size:11px;text-align:left;font-weight:500}
+  .row select{background:#fff;text-align:left;cursor:pointer}
+  .modelinfo{background:#f8fafc;border-left:3px solid var(--brand);border-radius:0 6px 6px 0;
+    padding:10px 12px;font-size:11.5px;color:var(--ink2);margin:8px 0 10px;line-height:1.65}
+  .modelinfo b{color:var(--brand);font-weight:700}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  table th,table td{padding:6px 9px;text-align:right;border-bottom:1px solid #eef1f6}
+  table th{background:#f8fafc;color:var(--ink2);font-weight:600;text-align:center;font-size:11.5px;letter-spacing:0.2px}
+  table td:first-child,table th:first-child{text-align:left}
+  table tr.calc td{background:var(--ok-bg)}
+  .pt{display:inline-flex;align-items:center;gap:6px;font-weight:700}
+  .pt .dot{display:inline-block;width:11px;height:11px;border-radius:50%}
+  .results{display:grid;grid-template-columns:1.1fr 1fr;gap:14px}
+  .results .full{grid-column:1/-1}
+  .summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:8px 0 4px}
+  .stat{background:linear-gradient(135deg,#fafbfc 0%,#f1f5f9 100%);border:1px solid var(--line);
+    border-radius:10px;padding:10px 12px;position:relative;overflow:hidden}
+  .stat .lbl{font-size:10.5px;color:var(--muted);font-weight:500;letter-spacing:0.3px;text-transform:uppercase}
+  .stat .v{font-size:18px;font-weight:700;margin-top:3px;letter-spacing:-0.5px;font-variant-numeric:tabular-nums}
+  .stat .v .u{font-size:11px;font-weight:500;color:var(--muted);margin-left:3px}
+  .stat.brand .v{color:var(--brand)} .stat.ok .v{color:var(--ok)}
+  .stat.warn .v{color:var(--warn)} .stat.bad .v{color:var(--bad)}
+  .judge-wrap{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 4px}
+  .judge{position:relative;border-radius:11px;padding:13px 14px;border:1px solid;overflow:hidden}
+  .judge.ok{background:var(--ok-bg);border-color:#6ee7b7;color:var(--ok)}
+  .judge.bad{background:var(--bad-bg);border-color:#fca5a5;color:var(--bad)}
+  .judge .head{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;margin-bottom:8px;
+    text-transform:uppercase;letter-spacing:0.3px;opacity:0.85}
+  .judge .verdict{font-size:18px;font-weight:700;margin-bottom:6px;letter-spacing:-0.4px}
+  .judge .verdict .icon{display:inline-flex;width:22px;height:22px;border-radius:50%;
+    align-items:center;justify-content:center;margin-right:6px;font-size:14px;font-weight:800;color:#fff}
+  .judge.ok .verdict .icon{background:var(--ok)} .judge.bad .verdict .icon{background:var(--bad)}
+  .judge .detail{font-size:11.5px;color:var(--ink2);line-height:1.65}
+  .judge .detail b{color:var(--ink);font-weight:600}
+  .judge .barwrap{margin-top:10px;background:rgba(255,255,255,0.65);border-radius:6px;padding:6px 8px}
+  .judge .barlbl{display:flex;justify-content:space-between;font-size:11px;color:var(--ink2);margin-bottom:4px}
+  .judge .bar{height:6px;background:#e5e7eb;border-radius:99px;overflow:hidden;position:relative}
+  .judge .bar .fill{height:100%;border-radius:99px;transition:width 0.4s}
+  .judge.ok .bar .fill{background:var(--ok)} .judge.bad .bar .fill{background:var(--bad)}
+  .effect-card{margin-top:10px;padding:12px 14px;border-radius:10px;
+    background:linear-gradient(135deg,#eff6ff 0%,#dbeafe 100%);border:1px solid #93c5fd}
+  .effect-card .t{font-size:11.5px;font-weight:600;color:var(--brand);text-transform:uppercase;letter-spacing:0.3px}
+  .effect-card .v{font-size:18px;font-weight:700;color:var(--ink);margin-top:4px;letter-spacing:-0.4px}
+  .effect-card .s{font-size:11.5px;color:var(--ink2);margin-top:3px;line-height:1.55}
+  .chart-wrap{position:relative}
+  canvas{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:10px}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--ink2);margin-top:10px;padding:8px 12px;
+    background:#fafbfc;border-radius:8px;border:1px solid var(--line)}
+  .legend .sw{display:inline-block;width:16px;height:3px;vertical-align:middle;margin-right:5px;border-radius:1px;background:currentColor}
+  .legend .swd{display:inline-block;width:16px;height:2px;vertical-align:middle;margin-right:5px;
+    background-image:linear-gradient(to right,currentColor 50%,transparent 50%);background-size:6px 2px}
+  .legend .dot{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:middle;margin-right:5px;
+    border:2px solid #fff;box-shadow:0 0 0 1px currentColor;background:currentColor}
+  .toolbar{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+  button{padding:7px 13px;border:1px solid #cbd5e1;background:#fff;border-radius:7px;font-size:12.5px;cursor:pointer;
+    color:var(--ink2);font-family:inherit;font-weight:500;transition:all 0.15s}
+  button:hover{background:#f1f5f9;border-color:#94a3b8}
+  button.primary{background:var(--brand2);color:#fff;border-color:var(--brand2);font-weight:600}
+  button.primary:hover{background:var(--brand);border-color:var(--brand)}
+  button.accent{background:#0ea5e9;color:#fff;border-color:#0ea5e9;font-weight:600}
+  button.accent:hover{background:#0284c7;border-color:#0284c7}
+  details.help{margin:8px 0}
+  details.help summary{cursor:pointer;color:var(--brand2);font-weight:600;font-size:12px;padding:5px 0;list-style:none;user-select:none}
+  details.help summary::before{content:'▸ ';display:inline-block;transition:transform 0.15s}
+  details.help[open] summary::before{content:'▾ '}
+  details.help .body{padding:10px 14px;background:#f8fafc;border-radius:8px;font-size:11.5px;line-height:1.75;color:var(--ink2);margin-top:4px}
+  details.help .body b{color:var(--ink);font-weight:600}
+  details.help .body code{background:#e0e7ef;padding:1px 5px;border-radius:3px;font-family:'D2Coding','Consolas',monospace;font-size:11px}
+  .footer-note{color:var(--muted);font-size:11.5px;margin-top:10px;line-height:1.7;padding:12px 14px;
+    background:#fafbfc;border-radius:10px;border:1px solid var(--line)}
+  .footer-note b{color:var(--ink2)}
+  hr{border:0;border-top:1px solid #eef1f6;margin:10px 0}
+  .badge{display:inline-block;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:600}
+  .badge.ok{background:var(--ok-soft);color:var(--ok)}
+  .badge.bad{background:var(--bad-soft);color:var(--bad)}
+  .badge.info{background:var(--brand-soft);color:var(--brand)}
+  .badge.warn{background:var(--warn-soft);color:var(--warn)}
+  .num{font-variant-numeric:tabular-nums}
+  .interp{margin-top:6px;padding:10px 12px;background:#f0f9ff;border-left:3px solid var(--brand2);
+    border-radius:0 6px 6px 0;font-size:11.5px;color:var(--ink2);line-height:1.7}
+  .interp b{color:var(--brand);font-weight:700}
+  .interp .tag{display:inline-block;background:var(--brand);color:#fff;padding:1px 6px;border-radius:4px;
+    font-size:10px;font-weight:700;margin-right:4px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="left">
+      <div class="logo">SJ</div>
+      <h1>백연감소(방지) 코일 자동계산 시스템
+        <small>SJMO · SJMO-A · SJCO · SJXO Series · 모델 선택 시 카탈로그 정격유량·풍량과 도면 코일사양 자동 적용</small>
+      </h1>
+    </div>
+    <div class="right">
+      <span class="pill">ASHRAE Psychrometrics</span>
+      <span class="pill">v3.0</span>
+      <button class="btn-print" onclick="openReport()">🖨 계산서 출력</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="panel" id="inputs">
+      <div class="toolbar">
+        <button class="primary" onclick="loadStandard()">모델 정격사양 자동적용</button>
+        <button onclick="resetAll()">전체 초기화</button>
+        <button class="accent" onclick="openReport()">📄 계산서 보기/인쇄</button>
+      </div>
+
+      <h2><span class="ico">①</span> 모델 선택</h2>
+      <div class="row">
+        <label>시리즈</label>
+        <select id="series" onchange="onSeriesChange()">
+          <option value="SJMO">SJMO (압입송풍식 / Forced Draft)</option>
+          <option value="SJMO-A">SJMO-A (압입송풍식 + 소음기)</option>
+          <option value="SJCO">SJCO (대향류 흡입송풍식 / IDCT)</option>
+          <option value="SJXO">SJXO (특수형 / Custom)</option>
+        </select>
+        <span class="u"></span>
+      </div>
+      <div class="row">
+        <label>모델</label>
+        <select id="model" onchange="onModelChange()"></select>
+        <span class="u"></span>
+      </div>
+      <div class="modelinfo" id="modelinfo">모델을 선택하면 카탈로그 정격유량·풍량과 도면 코일사양이 자동으로 적용됩니다.</div>
+
+      <h3>코일 사양 (도면 자동적용 · 수정 가능)</h3>
+      <div class="row"><label>튜브 외경</label><input id="tube_d" type="text" value="5/8&quot; (15.875)"><span class="u">mm</span></div>
+      <div class="row"><label>ROW 수</label><input id="row_n" type="number" step="1" value="2"><span class="u">열</span></div>
+      <div class="row"><label>PASS 단수</label><input id="pass_n" type="number" step="1" value="73"><span class="u">단</span></div>
+      <div class="row"><label>유효길이 EL</label><input id="el_mm" type="number" step="10" value="2140"><span class="u">mm</span></div>
+      <div class="row"><label>튜브 피치 Pt</label><input id="pt_mm" type="number" step="0.1" value="38.1"><span class="u">mm</span></div>
+      <div class="row"><label>코일 SET 수</label><input id="coil_qty" type="number" step="1" value="1"><span class="u">조</span></div>
+
+      <h2><span class="ico">②</span> 운전 조건</h2>
+      <div class="row"><label>냉각수 입구온도</label><input id="twi" type="number" step="0.1" value="37"><span class="u">°C</span></div>
+      <div class="row"><label>냉각수 출구온도</label><input id="two" type="number" step="0.1" value="32"><span class="u">°C</span></div>
+      <div class="row"><label>냉각수 유량</label><input id="lpm" type="number" step="1" value="1950"><span class="u">LPM</span></div>
+      <div class="row"><label>풍량</label><input id="cmm" type="number" step="1" value="729"><span class="u">CMM</span></div>
+      <div class="row"><label>코일 순환수 비율</label><input id="coil_ratio" type="number" step="1" value="100"><span class="u">%</span></div>
+
+      <h2><span class="ico">③</span> 외기 조건 (상태점 ①)</h2>
+      <div class="row"><label>건구온도 DB</label><input id="db1" type="number" step="0.1" value="16"><span class="u">°C</span></div>
+      <div class="row"><label>상대습도 RH</label><input id="rh1" type="number" step="0.1" value="90"><span class="u">%</span></div>
+
+      <h2><span class="ico">④</span> 코일 설계 목표</h2>
+      <div class="row"><label>출구 RH 목표</label><input id="rh3" type="number" step="0.1" value="85"><span class="u">%</span></div>
+      <div class="row"><label>대기압 P</label><input id="patm" type="number" step="0.001" value="101.325"><span class="u">kPa</span></div>
+      <div class="row"><label>공기 밀도 ρ</label><input id="rho" type="number" step="0.001" value="1.2"><span class="u">kg/m³</span></div>
+      <div class="row"><label>혼합 외기비율</label><input id="mix_pct" type="number" step="1" value="50"><span class="u">%</span></div>
+
+      <details class="help">
+        <summary>각 입력값이 뭔지 모르겠어요</summary>
+        <div class="body">
+          <b>냉각수 입구·출구온도</b> — 냉각탑에서 처리할 물의 입수온도(Twi)와 출수온도(Two). 보통 입출 차이를 「Cooling Range」라 부르며 표준 설계 5°C.<br>
+          <b>풍량 (CMM)</b> — 냉각탑 팬이 처리하는 공기량 (Cubic Meter per Minute).<br>
+          <b>외기 DB / RH</b> — 백연발생이 가장 심한 외기조건. 보통 겨울·환절기 새벽 (DB 0~16°C, RH 80~95%) 에서 백연 빈도↑.<br>
+          <b>출구 RH 목표</b> — 코일에서 가열된 후 공기의 상대습도 목표(보통 80~85%). 낮을수록 백연방지 효과↑, 능력 필요↑.<br>
+          <b>혼합 외기비율</b> — 코일토출공기와 외기를 시각화상 임의로 혼합한 비율(④번 점 위치 결정용).
+        </div>
+      </details>
+    </div>
+
+    <div>
+      <div class="panel">
+        <h2><span class="ico">!</span> 백연(白煙) 판정 — 코일 적용 효과 비교</h2>
+        <div class="judge-wrap">
+          <div id="judge_nocoil" class="judge bad">
+            <div class="head">📕 코일 미적용 시 (외기 + CT 토출)</div>
+            <div class="verdict"><span class="icon">×</span><span id="j_nocoil_text">—</span></div>
+            <div class="detail">
+              외기 ① 와 냉각탑 토출 ② 의 혼합선이 포화선과<br>
+              <b id="j_nocoil_dw">—</b> g/kg <b id="j_nocoil_dir">—</b><br>
+              임계 혼합온도 ≈ <b id="j_nocoil_t">—</b>°C
+            </div>
+            <div class="barwrap">
+              <div class="barlbl"><span>포화선과의 거리</span><span id="j_nocoil_pct">—</span></div>
+              <div class="bar"><div class="fill" id="j_nocoil_bar" style="width:0%"></div></div>
+            </div>
+          </div>
+          <div id="judge_coil" class="judge ok">
+            <div class="head">📗 코일 적용 시 (외기 + 코일 토출)</div>
+            <div class="verdict"><span class="icon">✓</span><span id="j_coil_text">—</span></div>
+            <div class="detail">
+              외기 ① 와 코일 토출 ③ 의 혼합선이 포화선과<br>
+              <b id="j_coil_dw">—</b> g/kg <b id="j_coil_dir">—</b><br>
+              임계 혼합온도 ≈ <b id="j_coil_t">—</b>°C
+            </div>
+            <div class="barwrap">
+              <div class="barlbl"><span>포화선과의 거리</span><span id="j_coil_pct">—</span></div>
+              <div class="bar"><div class="fill" id="j_coil_bar" style="width:0%"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="effect-card">
+          <div class="t">💡 백연감소코일 적용 효과</div>
+          <div class="v" id="effect_gain">—</div>
+          <div class="s" id="effect_text">코일 적용으로 혼합선이 포화선에서 멀어진 정도. 양수일수록 안전합니다.</div>
+        </div>
+      </div>
+
+      <div class="results" style="margin-top:14px">
+        <div class="panel">
+          <h2><span class="ico">③</span> 상태점 (Psychrometric States)</h2>
+          <table id="state-tbl">
+            <thead>
+              <tr><th></th><th>건구온도</th><th>상대습도</th><th>절대습도</th><th>엔탈피</th><th>습구온도</th></tr>
+              <tr><th></th><th>°C</th><th>%</th><th>g/kg</th><th>Kcal/kg</th><th>°C</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><span class="pt"><span class="dot" style="background:var(--p1)"></span>① 외기</span></td>
+                <td id="s1_t"></td><td id="s1_rh"></td><td id="s1_w"></td><td id="s1_h"></td><td id="s1_wb"></td></tr>
+              <tr class="calc"><td><span class="pt"><span class="dot" style="background:var(--p2)"></span>② CT 출구</span></td>
+                <td id="s2_t"></td><td id="s2_rh"></td><td id="s2_w"></td><td id="s2_h"></td><td id="s2_wb"></td></tr>
+              <tr class="calc"><td><span class="pt"><span class="dot" style="background:var(--p3)"></span>③ 코일 출구</span></td>
+                <td id="s3_t"></td><td id="s3_rh"></td><td id="s3_w"></td><td id="s3_h"></td><td id="s3_wb"></td></tr>
+              <tr><td><span class="pt"><span class="dot" style="background:var(--p4)"></span>④ 혼합점</span></td>
+                <td id="s4_t"></td><td id="s4_rh"></td><td id="s4_w"></td><td id="s4_h"></td><td id="s4_wb"></td></tr>
+            </tbody>
+          </table>
+          <div class="interp"><span class="tag">해석</span>① 외기, ② 냉각탑 토출(항상 포화), ③ 코일 가열 후(②에서 W 동일·T만 상승), ④ ①과 ③의 임의비율 혼합 결과.</div>
+        </div>
+
+        <div class="panel">
+          <h2><span class="ico">⚙</span> 코일 능력 / 사양 검토</h2>
+          <div class="summary-grid">
+            <div class="stat brand"><div class="lbl">코일 소요능력</div>
+              <div class="v"><span id="kpi_qc">—</span><span class="u">Kcal/hr</span></div></div>
+            <div class="stat ok"><div class="lbl">전면 풍속</div>
+              <div class="v"><span id="kpi_v">—</span><span class="u">m/s</span></div></div>
+            <div class="stat warn"><div class="lbl">수측 ΔT</div>
+              <div class="v"><span id="kpi_dtw">—</span><span class="u">°C</span></div></div>
+            <div class="stat brand"><div class="lbl">LMTD</div>
+              <div class="v"><span id="kpi_lmtd">—</span><span class="u">°C</span></div></div>
+          </div>
+          <table id="cap-tbl">
+            <tbody>
+              <tr><td>냉각탑 능력 Q (= L·ΔT·60)</td><td id="q_total" class="num"></td><td class="u">Kcal/hr</td></tr>
+              <tr><td>건공기 질량유량 Gw</td><td id="gw" class="num"></td><td class="u">kg/hr</td></tr>
+              <tr><td>물 질량유량 Lw</td><td id="lw" class="num"></td><td class="u">kg/hr</td></tr>
+              <tr><td>수공기비 N (= Lw/Gw)</td><td id="n_ratio" class="num"></td><td class="u">—</td></tr>
+              <tr><td>CT 출구 엔탈피 i2</td><td id="i2_calc" class="num"></td><td class="u">Kcal/kg</td></tr>
+              <tr class="calc"><td>코일 SET당 능력</td><td id="qc_ea" class="num"></td><td class="u">Kcal/hr·조</td></tr>
+              <tr><td>코일 순환수량</td><td id="lcoil" class="num"></td><td class="u">LPM</td></tr>
+              <tr><td>코일 전면면적 (전체)</td><td id="face_a" class="num"></td><td class="u">m²</td></tr>
+              <tr><td>SET당 전면면적</td><td id="face_a_ea" class="num"></td><td class="u">m²</td></tr>
+            </tbody>
+          </table>
+          <div class="interp"><span class="tag">검토</span><span id="cap-interp-text"></span></div>
+        </div>
+
+        <div class="panel full chart-wrap">
+          <h2><span class="ico">📊</span> 습공기선도 (Psychrometric Chart, P = <span id="p_label">101.325</span> kPa)</h2>
+          <canvas id="psy" width="1300" height="720"></canvas>
+          <div class="legend">
+            <span style="color:#0ea5e9"><span class="sw"></span>포화선 (RH 100%)</span>
+            <span style="color:#94a3b8"><span class="sw"></span>RH 등치선 (10·20·30…90%)</span>
+            <span style="color:#f59e0b"><span class="swd"></span>엔탈피 등치선 (Kcal/kg)</span>
+            <span style="color:#cbd5e1"><span class="sw"></span>등온·등습 격자 (1°C / 1 g/kg)</span>
+            <span style="color:var(--p2)"><span class="swd"></span>코일 미적용 ①-② 혼합선</span>
+            <span style="color:var(--p3)"><span class="swd"></span>코일 적용 ①-③ 혼합선</span>
+            <span style="color:var(--p1)"><span class="dot"></span>① 외기</span>
+            <span style="color:var(--p2)"><span class="dot"></span>② CT 토출</span>
+            <span style="color:var(--p3)"><span class="dot"></span>③ 코일 토출</span>
+            <span style="color:var(--p4)"><span class="dot"></span>④ 혼합점</span>
+            <span style="color:var(--bad)"><span class="sw" style="background:rgba(239,68,68,0.25)"></span>백연 발생 영역</span>
+          </div>
+          <div class="interp"><span class="tag">차트 보는법</span>가로축 건구온도, 세로축 절대습도. <b>두 점을 잇는 직선</b>이 두 공기를 섞었을 때의 경로. 이 직선이 <b>파란색 포화선 위쪽으로 솟으면 백연 발생</b>입니다. ②와 ③은 W가 같으므로 같은 수평선상에 있고, ③이 더 오른쪽(고온).</div>
+        </div>
+
+        <div class="panel full">
+          <h2><span class="ico">📘</span> 결과 해석 가이드</h2>
+          <div id="overall-interp" class="interp" style="font-size:13px">—</div>
+
+          <h3>주요 용어 풀이 (클릭하여 펼치기)</h3>
+          <details class="help" open>
+            <summary>건구온도(DB) / 습구온도(WB) / 절대습도(W) / 엔탈피(h)</summary>
+            <div class="body">
+              <b>건구온도(Dry-Bulb, DB)</b> — 일반 온도계로 측정한 공기 온도.<br>
+              <b>습구온도(Wet-Bulb, WB)</b> — 젖은 천으로 감싼 온도계로 측정. 단열포화 시 공기가 도달하는 온도. 냉각탑이 만들 수 있는 이론적 최저 수온의 한계.<br>
+              <b>절대습도(Humidity Ratio, W)</b> — 건공기 1kg에 포함된 수증기 질량(g 또는 kg). <b>현열만 변화하면 W는 일정</b>합니다. 그래서 ② → ③은 같은 W 라인.<br>
+              <b>엔탈피(Enthalpy, h)</b> — 공기의 총 에너지(현열 + 잠열). 냉각탑 에너지 평형에서 핵심 변수. <code>i₂ = i₁ + N·ΔT</code>.
+            </div>
+          </details>
+          <details class="help">
+            <summary>수공기비 N · 코일 LMTD · 전면풍속 의미</summary>
+            <div class="body">
+              <b>수공기비 N = Lw / Gw</b> — 물과 공기의 질량유량 비. 보통 1.0~2.0 사이. 클수록 냉각탑 안에서 공기가 받아내야 할 열이 많아짐.<br>
+              <b>LMTD (Log Mean Temperature Difference)</b> — 코일 양쪽 유체 온도차의 대수평균. 클수록 열교환이 잘 일어남(작은 코일도 OK).<br>
+              <b>전면풍속</b> — 코일 면을 통과하는 평균 풍속. 너무 낮으면 (1.5m/s↓) 열교환 부족, 너무 높으면 (3.5m/s↑) 압력손실·진동 문제. <b>권장 2.0~3.0 m/s</b>.
+            </div>
+          </details>
+          <details class="help">
+            <summary>백연 발생 메커니즘 — 왜 코일이 필요한가?</summary>
+            <div class="body">
+              겨울철 굴뚝의 「하얀 김」과 같은 원리. <br>① <b>뜨거운 포화공기 (CT 토출) + 차가운 외기</b> → 혼합 도중 일시적으로 수증기 함량이 그 온도의 포화한계를 초과 → 응결 → 안개<br>② <b>코일</b>로 토출공기 자체를 미리 데워두면(=③번 점), 같은 비율로 외기와 섞여도 포화한계를 넘지 않아 백연이 사라집니다. <br><br>👉 즉 코일은 「수증기를 빼는」 게 아니라 「공기를 데워서 응결이 안 일어나게」 하는 장치입니다.
+            </div>
+          </details>
+          <details class="help">
+            <summary>결과값 판독 체크리스트</summary>
+            <div class="body">
+              ✅ <b>코일 미적용 시 백연 발생</b> 으로 표시되면 본 외기 조건에서 백연감소코일이 <b>필요</b>합니다.<br>
+              ✅ <b>코일 적용 시 백연 없음 + 양의 ΔW 여유</b> 이면 설계 목표 RH<sub>3</sub> 가 적정합니다.<br>
+              ⚠️ <b>코일 적용 시에도 백연 발생</b> 이면 RH<sub>3</sub> 목표를 5%씩 낮춰 재계산하거나, 코일 능력을 키우십시오.<br>
+              ⚠️ <b>전면풍속 &gt; 3.0 m/s</b> 이면 압력손실 급증 우려 — 코일 면적 증대 검토.<br>
+              ⚠️ <b>수측 ΔT &lt; 0.3°C</b> 이면 수측 유량이 과다, 펌프 부담만 큼 — 코일 순환수 비율 조정.
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <div class="footer-note">
+        <b>계산 근거.</b> ASHRAE Handbook Fundamentals · Hyland-Wexler 포화증기압식(0~200°C 정확) · 표준 대기압 101.325 kPa · 냉각탑 토출은 100% 포화로 가정(보수적 설계) · 코일 가열은 순수 현열변화(W 불변)로 모델링.
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+/* ============================================================
+ * 모델 DB
+ * ============================================================ */
+const COIL = {
+  SJMO_100_125: { tube:'5/8" (15.875)', row:2, pass:54, el:1700, pt:38.1, sets:1 },
+  SJMO_150_200: { tube:'5/8" (15.875)', row:2, pass:73, el:2140, pt:38.1, sets:1 },
+  SJMO_225:     { tube:'5/8" (15.875)', row:2, pass:72, el:2440, pt:38.1, sets:1 },
+  SJMO_250_300: { tube:'5/8" (15.875)', row:2, pass:76, el:2740, pt:38.1, sets:1 },
+  SJMO_350_400: { tube:'5/8" (15.875)', row:2, pass:43, el:2920, pt:38.1, sets:2 },
+  SJMO_450_500: { tube:'5/8" (15.875)', row:2, pass:37, el:3590, pt:38.1, sets:2 },
+  SJCO_100_150: { tube:'5/8" (15.875)', row:2, pass:44, el:2015, pt:38.1, sets:1 },
+  SJCO_175_200: { tube:'5/8" (15.875)', row:2, pass:69, el:2270, pt:38.1, sets:1 },
+  SJCO_225_300: { tube:'5/8" (15.875)', row:2, pass:36, el:2500, pt:38.1, sets:2 },
+  SJCO_350_500: { tube:'5/8" (15.875)', row:2, pass:45, el:3070, pt:38.1, sets:2 },
+  SJCO_600_800: { tube:'5/8" (15.875)', row:2, pass:44, el:4912, pt:38.1, sets:2 },
+  SJCO_900_1000:{ tube:'5/8" (15.875)', row:2, pass:52, el:5400, pt:38.1, sets:2 },
+  SJXO_800:     { tube:'5/8" (15.875)', row:2, pass:49, el:3672, pt:38.1, sets:2 }
+};
+const SJMO = {
+  'SJMO-100': { crt:100, lpm:1300, cmm:486,  coil:'SJMO_100_125', mot:11 },
+  'SJMO-125': { crt:125, lpm:1625, cmm:608,  coil:'SJMO_100_125', mot:15 },
+  'SJMO-150': { crt:150, lpm:1950, cmm:729,  coil:'SJMO_150_200', mot:7.5},
+  'SJMO-175': { crt:175, lpm:2275, cmm:958,  coil:'SJMO_150_200', mot:11 },
+  'SJMO-200': { crt:200, lpm:2600, cmm:1094, coil:'SJMO_150_200', mot:11 },
+  'SJMO-225': { crt:225, lpm:2925, cmm:1231, coil:'SJMO_225',     mot:15 },
+  'SJMO-250': { crt:250, lpm:3250, cmm:1368, coil:'SJMO_250_300', mot:22 },
+  'SJMO-300': { crt:300, lpm:3900, cmm:1559, coil:'SJMO_250_300', mot:30 },
+  'SJMO-350': { crt:350, lpm:4550, cmm:1914, coil:'SJMO_350_400', mot:30 },
+  'SJMO-400': { crt:400, lpm:5200, cmm:2079, coil:'SJMO_350_400', mot:37 },
+  'SJMO-450': { crt:450, lpm:5850, cmm:2232, coil:'SJMO_450_500', mot:45 },
+  'SJMO-500': { crt:500, lpm:6500, cmm:2481, coil:'SJMO_450_500', mot:55 }
+};
+const SJMO_A = {
+  'SJMO-A-100': { crt:100, lpm:1300, cmm:510,  coil:'SJMO_100_125', mot:2.2 },
+  'SJMO-A-125': { crt:125, lpm:1625, cmm:638,  coil:'SJMO_100_125', mot:3.7 },
+  'SJMO-A-150': { crt:150, lpm:1950, cmm:861,  coil:'SJMO_150_200', mot:3.7 },
+  'SJMO-A-175': { crt:175, lpm:2275, cmm:1006, coil:'SJMO_150_200', mot:3.7 },
+  'SJMO-A-200': { crt:200, lpm:2600, cmm:1149, coil:'SJMO_150_200', mot:5.5 },
+  'SJMO-A-225': { crt:225, lpm:2925, cmm:1293, coil:'SJMO_225',     mot:5.5 },
+  'SJMO-A-250': { crt:250, lpm:3250, cmm:1436, coil:'SJMO_250_300', mot:7.5 },
+  'SJMO-A-300': { crt:300, lpm:3900, cmm:1637, coil:'SJMO_250_300', mot:11  },
+  'SJMO-A-350': { crt:350, lpm:4550, cmm:2010, coil:'SJMO_350_400', mot:15  },
+  'SJMO-A-400': { crt:400, lpm:5200, cmm:2183, coil:'SJMO_350_400', mot:18.5},
+  'SJMO-A-450': { crt:450, lpm:5850, cmm:2232, coil:'SJMO_450_500', mot:22  },
+  'SJMO-A-500': { crt:500, lpm:6500, cmm:2481, coil:'SJMO_450_500', mot:22  }
+};
+const SJCO = {
+  'SJCO-100': { crt:100, lpm:1300, cmm:637,  coil:'SJCO_100_150' },
+  'SJCO-125': { crt:125, lpm:1625, cmm:811,  coil:'SJCO_100_150' },
+  'SJCO-150': { crt:150, lpm:1950, cmm:840,  coil:'SJCO_100_150' },
+  'SJCO-175': { crt:175, lpm:2275, cmm:951,  coil:'SJCO_175_200' },
+  'SJCO-200': { crt:200, lpm:2600, cmm:1086, coil:'SJCO_175_200' },
+  'SJCO-225': { crt:225, lpm:2925, cmm:1297, coil:'SJCO_225_300' },
+  'SJCO-250': { crt:250, lpm:3250, cmm:1399, coil:'SJCO_225_300' },
+  'SJCO-300': { crt:300, lpm:3900, cmm:1588, coil:'SJCO_225_300' },
+  'SJCO-350': { crt:350, lpm:4550, cmm:2304, coil:'SJCO_350_500' },
+  'SJCO-400': { crt:400, lpm:5200, cmm:2500, coil:'SJCO_350_500' },
+  'SJCO-450': { crt:450, lpm:5850, cmm:2600, coil:'SJCO_350_500' },
+  'SJCO-500': { crt:500, lpm:6500, cmm:2800, coil:'SJCO_350_500' },
+  'SJCO-600': { crt:600, lpm:7800, cmm:3500, coil:'SJCO_600_800' },
+  'SJCO-700': { crt:700, lpm:9100, cmm:3900, coil:'SJCO_600_800' },
+  'SJCO-800': { crt:800, lpm:10400,cmm:4200, coil:'SJCO_600_800' },
+  'SJCO-900': { crt:900, lpm:11700,cmm:5200, coil:'SJCO_900_1000' },
+  'SJCO-1000':{ crt:1000,lpm:13000,cmm:5500, coil:'SJCO_900_1000' }
+};
+const SJXO = {
+  'SJXO-100':  { crt:100, lpm:1300, cmm:637,  coil:'SJCO_100_150',  inferred:true },
+  'SJXO-150':  { crt:150, lpm:1950, cmm:840,  coil:'SJCO_100_150',  inferred:true },
+  'SJXO-200':  { crt:200, lpm:2600, cmm:1086, coil:'SJCO_175_200',  inferred:true },
+  'SJXO-300':  { crt:300, lpm:3900, cmm:1588, coil:'SJCO_225_300',  inferred:true },
+  'SJXO-400':  { crt:400, lpm:5200, cmm:2500, coil:'SJCO_350_500',  inferred:true },
+  'SJXO-500':  { crt:500, lpm:6500, cmm:2800, coil:'SJCO_350_500',  inferred:true },
+  'SJXO-600':  { crt:600, lpm:7800, cmm:3500, coil:'SJCO_600_800',  inferred:true },
+  'SJXO-800':  { crt:800, lpm:10400,cmm:4200, coil:'SJXO_800' },
+  'SJXO-1000': { crt:1000,lpm:13000,cmm:5500, coil:'SJCO_900_1000', inferred:true }
+};
+const SERIES_DB = { 'SJMO':SJMO, 'SJMO-A':SJMO_A, 'SJCO':SJCO, 'SJXO':SJXO };
+
+/* ============================================================
+ * Psychrometrics
+ * ============================================================ */
+function Pws_kPa(T){
+  const Tk=T+273.15;
+  const C8=-5.8002206e3,C9=1.3914993,C10=-4.8640239e-2;
+  const C11=4.1764768e-5,C12=-1.4452093e-8,C13=6.5459673;
+  return Math.exp(C8/Tk+C9+C10*Tk+C11*Tk*Tk+C12*Tk*Tk*Tk+C13*Math.log(Tk))/1000;
+}
+function W_from_Pw(Pw,P){return 0.621945*Pw/(P-Pw);}
+function W_sat(T,P){return W_from_Pw(Pws_kPa(T),P);}
+function W_from_RH(T,RH,P){return W_from_Pw(Pws_kPa(T)*RH,P);}
+function Pw_from_W(W,P){return W*P/(0.621945+W);}
+function h_kJ(T,W){return 1.006*T+W*(2501+1.86*T);}
+function h_kcal(T,W){return h_kJ(T,W)/4.186;}
+function T_sat_from_h(h_t,P){let lo=0,hi=80;for(let i=0;i<80;i++){const m=(lo+hi)/2;if(h_kcal(m,W_sat(m,P))<h_t)lo=m;else hi=m;}return(lo+hi)/2;}
+function T_for_W_and_RH(W_t,RH_t,P){const pws_t=Pw_from_W(W_t,P)/RH_t;let lo=0,hi=100;for(let i=0;i<80;i++){const m=(lo+hi)/2;if(Pws_kPa(m)<pws_t)lo=m;else hi=m;}return(lo+hi)/2;}
+function WB_from_TW(T,W,P){const h0=h_kJ(T,W);let lo=-20,hi=T;for(let i=0;i<80;i++){const m=(lo+hi)/2;if(h_kJ(m,W_sat(m,P))<h0)lo=m;else hi=m;}return(lo+hi)/2;}
+
+/* ============================================================
+ * UI helpers
+ * ============================================================ */
+function $(id){return document.getElementById(id);}
+function val(id){return parseFloat($(id).value);}
+function setText(id,v){const el=$(id);if(el)el.textContent=v;}
+function setHTML(id,v){const el=$(id);if(el)el.innerHTML=v;}
+function fmt(x,d){d=d==null?2:d;return isFinite(x)?x.toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';}
+function fmtN(x,d){d=d==null?0:d;return isFinite(x)?x.toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';}
+
+function populateSeries(){$('series').value='SJMO';populateModels();}
+function populateModels(){
+  const db=SERIES_DB[$('series').value];
+  const sel=$('model');sel.innerHTML='';
+  Object.keys(db).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=k;sel.appendChild(o);});
+  const s=$('series').value;
+  if(s==='SJMO')sel.value='SJMO-150';
+  else if(s==='SJMO-A')sel.value='SJMO-A-150';
+  else if(s==='SJCO')sel.value='SJCO-150';
+  else if(s==='SJXO')sel.value='SJXO-150';
+}
+function onSeriesChange(){populateModels();onModelChange();}
+function onModelChange(){
+  const db=SERIES_DB[$('series').value];
+  const k=$('model').value;const m=db[k];if(!m)return;
+  const c=COIL[m.coil];
+  $('tube_d').value=c.tube;$('row_n').value=c.row;$('pass_n').value=c.pass;
+  $('el_mm').value=c.el;$('pt_mm').value=c.pt;$('coil_qty').value=c.sets;
+  $('lpm').value=m.lpm;$('cmm').value=m.cmm;
+  const note=m.inferred?' <span class="badge warn">참고: 카탈로그 미수록 — SJCO 기반 추정</span>':'';
+  $('modelinfo').innerHTML=
+    '<b>'+k+'</b> · 호칭 '+m.crt+' CRT · 정격유량 '+m.lpm.toLocaleString()+' LPM · 정격풍량 '+m.cmm.toLocaleString()+' CMM '+(m.mot?'· 모터 '+m.mot+'kW':'')+note+'<br>'+
+    '<b>코일 사양 (도면 자동적용):</b> '+c.tube+' × '+c.row+'ROW × '+c.pass+'PASS × '+c.el+'EL × '+c.sets+'SET';
+  compute();
+}
+function loadStandard(){onModelChange();}
+function resetAll(){
+  $('series').value='SJMO';populateModels();
+  $('db1').value=16;$('rh1').value=90;$('twi').value=37;$('two').value=32;
+  $('rh3').value=85;$('patm').value=101.325;$('rho').value=1.2;
+  $('coil_ratio').value=100;$('mix_pct').value=50;
+  onModelChange();
+}
+
+/* ============================================================
+ * Compute
+ * ============================================================ */
+let lastState=null;
+function compute(){
+  const P=val('patm'),rho=val('rho');
+  const DB1=val('db1'),RH1=val('rh1')/100;
+  const Twi=val('twi'),Two=val('two');
+  const Lpm=val('lpm'),Cmm=val('cmm');
+  const RH3=val('rh3')/100;
+  const ratio=val('coil_ratio')/100;
+  const qty=Math.max(1,Math.round(val('coil_qty')));
+
+  const W1=W_from_RH(DB1,RH1,P);
+  const h1=h_kcal(DB1,W1);
+  const WB1=WB_from_TW(DB1,W1,P);
+  const Gw=Cmm*60*rho,Lw=Lpm*60;
+  const N=Lw/Gw,dT=Twi-Two;
+  const Q_total=Lw*1.0*dT;
+  const i2=h1+N*dT;
+  const DB2=T_sat_from_h(i2,P);const W2=W_sat(DB2,P);
+  const W3=W2;const DB3=T_for_W_and_RH(W3,RH3,P);
+  const h3=h_kcal(DB3,W3),WB3=WB_from_TW(DB3,W3,P);
+  const Qc=Cmm*60*rho*0.24*(DB3-DB2);
+  const Lcoil=Lpm*ratio,Lw_coil=Lcoil*60;
+  const dTw=Lw_coil>0?Qc/Lw_coil:NaN;
+  const EL=val('el_mm'),PASS=val('pass_n'),Pt=val('pt_mm');
+  const A_face_ea=EL*PASS*Pt/1e6;
+  const A_face=A_face_ea*qty;
+  const v_face=(Cmm/60)/A_face;
+  const Tw_out=Twi-dTw;
+  const dT_hot=Twi-DB3,dT_cold=Tw_out-DB2;
+  let LMTD;
+  if(dT_hot>0&&dT_cold>0&&Math.abs(dT_hot-dT_cold)>1e-6)
+    LMTD=(dT_hot-dT_cold)/Math.log(dT_hot/dT_cold);
+  else LMTD=(dT_hot+dT_cold)/2;
+  const mPct=val('mix_pct')/100;
+  const W4=mPct*W1+(1-mPct)*W3,T4=mPct*DB1+(1-mPct)*DB3;
+  const h4=h_kcal(T4,W4);
+  const Pws4=Pws_kPa(T4),Pw4=Pw_from_W(W4,P);
+  const RH4=Math.min(1,Pw4/Pws4),WB4=WB_from_TW(T4,W4,P);
+
+  function checkPlume(Ta,Wa,Tb,Wb){
+    let minM=1e9,Tcrit=null;
+    for(let i=0;i<=300;i++){
+      const f=i/300,T=Ta+(Tb-Ta)*f,W=Wa+(Wb-Wa)*f;
+      const m=W_sat(T,P)-W;
+      if(m<minM){minM=m;Tcrit=T;}
+    }
+    return{dw:minM,T:Tcrit};
+  }
+  const j_coil=checkPlume(DB1,W1,DB3,W3);
+  const j_nocoil=checkPlume(DB1,W1,DB2,W2);
+
+  lastState={P,DB1,RH1,W1,h1,WB1,DB2,W2,i2,DB3,W3,h3,WB3,RH3,T4,W4,h4,RH4,WB4,
+    Gw,Lw,N,dT,Q_total,Qc,qty,Lcoil,dTw,A_face,A_face_ea,v_face,Tw_in:Twi,Tw_out,LMTD,j_coil,j_nocoil,
+    Cmm,Lpm,rho,EL,PASS,Pt,row_n:val('row_n'),tube:$('tube_d').value};
+  render(lastState);
+  draw(lastState,$('psy'));
+}
+
+function render(s){
+  setText('s1_t',fmt(s.DB1,2));setText('s1_rh',fmt(s.RH1*100,1));
+  setText('s1_w',fmt(s.W1*1000,3));setText('s1_h',fmt(s.h1,3));setText('s1_wb',fmt(s.WB1,2));
+  setText('s2_t',fmt(s.DB2,2));setText('s2_rh','100.0');
+  setText('s2_w',fmt(s.W2*1000,3));setText('s2_h',fmt(s.i2,3));setText('s2_wb',fmt(s.DB2,2));
+  setText('s3_t',fmt(s.DB3,2));setText('s3_rh',fmt(s.RH3*100,1));
+  setText('s3_w',fmt(s.W3*1000,3));setText('s3_h',fmt(s.h3,3));setText('s3_wb',fmt(s.WB3,2));
+  setText('s4_t',fmt(s.T4,2));setText('s4_rh',fmt(s.RH4*100,1));
+  setText('s4_w',fmt(s.W4*1000,3));setText('s4_h',fmt(s.h4,3));setText('s4_wb',fmt(s.WB4,2));
+  setText('q_total',fmtN(s.Q_total,0));setText('gw',fmtN(s.Gw,0));setText('lw',fmtN(s.Lw,0));
+  setText('n_ratio',fmt(s.N,4));setText('i2_calc',fmt(s.i2,3));
+  setText('qc_ea',fmtN(s.Qc/s.qty,0));setText('lcoil',fmt(s.Lcoil,1));
+  setText('face_a',fmt(s.A_face,4));setText('face_a_ea',fmt(s.A_face_ea,4));
+  setText('kpi_qc',fmtN(s.Qc,0));setText('kpi_v',fmt(s.v_face,2));
+  setText('kpi_dtw',fmt(s.dTw,3));setText('kpi_lmtd',fmt(s.LMTD,2));
+
+  const ok_c=s.j_coil.dw>0,ok_n=s.j_nocoil.dw>0;
+  const jn=$('judge_nocoil');jn.className='judge '+(ok_n?'ok':'bad');
+  setHTML('j_nocoil_text',ok_n?'백연 없음':'백연 발생');
+  setText('j_nocoil_dw',fmt(Math.abs(s.j_nocoil.dw)*1000,3));
+  setText('j_nocoil_dir',ok_n?'까지 여유':'만큼 초과');
+  setText('j_nocoil_t',fmt(s.j_nocoil.T,1));
+  $('j_nocoil_bar').style.width=Math.max(2,Math.min(100,Math.abs(s.j_nocoil.dw)*1000*40))+'%';
+  setText('j_nocoil_pct',(ok_n?'+':'-')+fmt(Math.abs(s.j_nocoil.dw)*1000,2)+' g/kg');
+
+  const jc=$('judge_coil');jc.className='judge '+(ok_c?'ok':'bad');
+  setHTML('j_coil_text',ok_c?'백연 없음':'백연 발생');
+  setText('j_coil_dw',fmt(Math.abs(s.j_coil.dw)*1000,3));
+  setText('j_coil_dir',ok_c?'까지 여유':'만큼 초과');
+  setText('j_coil_t',fmt(s.j_coil.T,1));
+  $('j_coil_bar').style.width=Math.max(2,Math.min(100,Math.abs(s.j_coil.dw)*1000*40))+'%';
+  setText('j_coil_pct',(ok_c?'+':'-')+fmt(Math.abs(s.j_coil.dw)*1000,2)+' g/kg');
+
+  const gain=(s.j_coil.dw-s.j_nocoil.dw)*1000;
+  let msg;
+  if(s.j_nocoil.dw<0&&s.j_coil.dw>0)
+    msg='<b>백연 발생 → 백연 없음</b>으로 완벽히 해소되었습니다. (혼합선이 포화선에서 '+fmt(gain,2)+' g/kg 만큼 멀어짐)';
+  else if(s.j_nocoil.dw>0&&s.j_coil.dw>0)
+    msg='본 외기조건은 코일 없이도 백연이 발생하지 않습니다. 코일 적용 시 +'+fmt(gain,2)+' g/kg 추가 안전여유.';
+  else if(s.j_nocoil.dw<0&&s.j_coil.dw<0)
+    msg='<span style="color:var(--bad)">⚠ 코일 적용해도 백연이 잔존합니다 ('+fmt(s.j_coil.dw*1000,2)+' g/kg 초과). 출구 RH 목표를 더 낮추거나(예: 80%) 코일 능력 증대를 검토하십시오.</span>';
+  else msg='개선량 '+fmt(gain,2)+' g/kg';
+  setText('effect_gain','+'+fmt(Math.abs(gain),2)+' g/kg ('+fmt(s.DB2,1)+'°C → '+fmt(s.DB3,1)+'°C 가열)');
+  setHTML('effect_text',msg);
+
+  setText('p_label',s.P);
+
+  let cap='';
+  if(s.v_face<1.8) cap+='<span class="badge warn">전면풍속 낮음</span> ';
+  else if(s.v_face>3.5) cap+='<span class="badge bad">전면풍속 과다</span> ';
+  else cap+='<span class="badge ok">전면풍속 정상</span> ';
+  cap+='(권장 2.0~3.0 m/s). ';
+  if(s.LMTD>15) cap+='<span class="badge ok">LMTD 충분</span> ';
+  else if(s.LMTD>8) cap+='<span class="badge info">LMTD 보통</span> ';
+  else cap+='<span class="badge warn">LMTD 작음</span> ';
+  cap+='. 수측 ΔT = '+fmt(s.dTw,2)+'°C로 코일 입출수온 '+fmt(s.Tw_in,2)+' → '+fmt(s.Tw_out,2)+'°C.';
+  setHTML('cap-interp-text',cap);
+
+  let ov='';
+  if(s.j_nocoil.dw<0)
+    ov='<b>📍 이 외기·운전조건은 코일 없이는 백연이 발생합니다.</b> 외기 ① 와 냉각탑 토출 ② 의 혼합선이 포화선을 <b>'+fmt(Math.abs(s.j_nocoil.dw)*1000,2)+' g/kg</b> 만큼 초과합니다.<br>';
+  else
+    ov='<b>📍 이 조건은 코일 없이도 백연이 발생하지 않습니다.</b> 외기가 충분히 따뜻하거나 건조한 상태입니다.<br>';
+  if(s.j_coil.dw>0){
+    ov+='<b>✅ 백연감소코일 적용 시:</b> 코일이 토출공기를 <b>'+fmt(s.DB2,1)+'°C → '+fmt(s.DB3,1)+'°C</b> 로 현열가열하여 포화한계까지 <b>'+fmt(s.j_coil.dw*1000,2)+' g/kg</b> 여유 확보. 백연이 발생하지 않습니다.<br>';
+    ov+='<b>⚙️ 소요능력:</b> 약 <b>'+fmtN(s.Qc,0)+' Kcal/hr</b> (코일 SET '+s.qty+'조, SET당 '+fmtN(s.Qc/s.qty,0)+' Kcal/hr).';
+  } else {
+    ov+='<b>⚠️ 백연감소코일을 적용해도 백연 잔존</b>. 출구 RH 목표(현재 '+fmt(s.RH3*100,0)+'%)를 더 낮추거나(예: 80%) 코일능력 증대를 검토하십시오.';
+  }
+  setHTML('overall-interp',ov);
+}
+
+/* ============================================================
+ * Chart drawing — with 8-direction collision avoidance
+ * ============================================================ */
+function draw(s, canvasEl, opts){
+  opts = opts || {};
+  const cv=canvasEl;
+  const dpr=window.devicePixelRatio||1;
+  const W=cv.clientWidth || cv.width || 1300;
+  const H=opts.height || 720;
+  if(cv.width!==Math.floor(W*dpr)||cv.height!==Math.floor(H*dpr)){
+    cv.width=Math.floor(W*dpr);cv.height=Math.floor(H*dpr);cv.style.height=H+'px';
+  }
+  const ctx=cv.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+
+  let Tmin=-5,Tmax=45,Wmin=0,Wmax=30;
+  [s.DB1,s.DB2,s.DB3,s.T4].forEach(t=>{Tmin=Math.min(Tmin,t-3);Tmax=Math.max(Tmax,t+5);});
+  [s.W1,s.W2,s.W3,s.W4].forEach(w=>{const wg=w*1000;Wmin=Math.min(Wmin,wg-2);Wmax=Math.max(Wmax,wg+3);});
+  Tmin=Math.floor(Tmin/5)*5;Tmax=Math.ceil(Tmax/5)*5;
+  Wmin=Math.max(0,Math.floor(Wmin/2)*2);Wmax=Math.ceil(Wmax/2)*2;
+
+  const mL=72,mR=24,mT=24,mB=52;
+  const px=(T)=>mL+(T-Tmin)/(Tmax-Tmin)*(W-mL-mR);
+  const py=(Wg)=>H-mB-(Wg-Wmin)/(Wmax-Wmin)*(H-mT-mB);
+
+  // 미세 격자
+  ctx.strokeStyle='#f1f5f9';ctx.lineWidth=0.5;ctx.beginPath();
+  for(let T=Tmin;T<=Tmax;T+=1){ctx.moveTo(px(T),mT);ctx.lineTo(px(T),H-mB);}
+  for(let Wg=Wmin;Wg<=Wmax;Wg+=1){ctx.moveTo(mL,py(Wg));ctx.lineTo(W-mR,py(Wg));}
+  ctx.stroke();
+  // 주 격자
+  ctx.strokeStyle='#e2e8f0';ctx.lineWidth=1;ctx.beginPath();
+  for(let T=Tmin;T<=Tmax;T+=5){ctx.moveTo(px(T),mT);ctx.lineTo(px(T),H-mB);}
+  for(let Wg=Wmin;Wg<=Wmax;Wg+=5){ctx.moveTo(mL,py(Wg));ctx.lineTo(W-mR,py(Wg));}
+  ctx.stroke();
+
+  // 축 라벨
+  ctx.fillStyle='#475569';ctx.font='600 11px "Noto Sans KR",sans-serif';
+  ctx.textAlign='center';ctx.textBaseline='top';
+  for(let T=Tmin;T<=Tmax;T+=5)ctx.fillText(T,px(T),H-mB+5);
+  ctx.textAlign='right';ctx.textBaseline='middle';
+  for(let Wg=Wmin;Wg<=Wmax;Wg+=2)ctx.fillText(Wg,mL-5,py(Wg));
+  ctx.strokeStyle='#94a3b8';ctx.lineWidth=0.8;ctx.beginPath();
+  for(let T=Tmin;T<=Tmax;T+=1){const l=(T%5===0)?5:3;ctx.moveTo(px(T),H-mB);ctx.lineTo(px(T),H-mB+l);}
+  for(let Wg=Wmin;Wg<=Wmax;Wg+=1){const l=(Wg%2===0)?5:3;ctx.moveTo(mL,py(Wg));ctx.lineTo(mL-l,py(Wg));}
+  ctx.stroke();
+  ctx.fillStyle='#1e293b';ctx.font='700 12px "Noto Sans KR",sans-serif';
+  ctx.textAlign='center';ctx.textBaseline='top';
+  ctx.fillText('건구온도 Dry-Bulb Temperature (°C)',(mL+W-mR)/2,H-26);
+  ctx.save();ctx.translate(18,H/2);ctx.rotate(-Math.PI/2);
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText('절대습도 W (g/kg DA)',0,0);ctx.restore();
+  ctx.strokeStyle='#94a3b8';ctx.lineWidth=1.2;ctx.strokeRect(mL,mT,W-mL-mR,H-mT-mB);
+
+  // RH 등치선
+  for(let rhi=10;rhi<=90;rhi+=10){
+    const rh=rhi/100;
+    ctx.strokeStyle=(rhi%50===0)?'#64748b':'#cbd5e1';
+    ctx.lineWidth=(rhi%50===0)?1.0:0.6;
+    ctx.beginPath();let first=true;
+    for(let T=Tmin;T<=Tmax+0.001;T+=0.5){
+      const Wg=W_from_RH(T,rh,s.P)*1000;
+      if(Wg>Wmax+0.5)continue;
+      if(Wg<Wmin-0.5){first=true;continue;}
+      const x=px(T),y=py(Wg);
+      if(first){ctx.moveTo(x,y);first=false;}else ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+    if(rhi%20===0||rhi===90){
+      let Tlbl=Tmax-2;let Wlbl=W_from_RH(Tlbl,rh,s.P)*1000;
+      if(Wlbl>Wmax){for(let T=Tmin;T<=Tmax;T+=0.2){const w=W_from_RH(T,rh,s.P)*1000;if(w>=Wmax-0.5){Tlbl=T-0.5;Wlbl=Wmax-0.5;break;}}}
+      ctx.fillStyle='#475569';ctx.font='600 10px "Noto Sans KR",sans-serif';
+      ctx.textAlign='left';ctx.textBaseline='bottom';
+      ctx.fillText(rhi+'%',px(Tlbl)+3,py(Wlbl));
+    }
+  }
+  // 포화선
+  ctx.strokeStyle='#0ea5e9';ctx.lineWidth=2.4;ctx.beginPath();
+  let first=true;
+  for(let T=Tmin;T<=Tmax+0.001;T+=0.4){
+    const Wg=W_sat(T,s.P)*1000;
+    if(Wg>Wmax+1){first=true;continue;}
+    const x=px(T),y=py(Wg);
+    if(first){ctx.moveTo(x,y);first=false;}else ctx.lineTo(x,y);
+  }
+  ctx.stroke();
+  ctx.fillStyle='#0284c7';ctx.font='700 11px "Noto Sans KR",sans-serif';
+  ctx.textAlign='right';ctx.textBaseline='bottom';
+  for(let T=Tmin;T<=Tmax;T+=0.2){const w=W_sat(T,s.P)*1000;if(w>=Wmax-1.0){ctx.fillText('포화선 100%RH',px(T)-3,py(w));break;}}
+
+  // 엔탈피 등치선
+  ctx.strokeStyle='#f59e0b';ctx.lineWidth=0.6;ctx.setLineDash([4,3]);
+  const h_min=Math.floor(h_kcal(Tmin,Wmin/1000)/2)*2;
+  const h_max=Math.ceil(h_kcal(Tmax,Wmax/1000)/2)*2;
+  for(let hk=h_min;hk<=h_max;hk+=2){
+    ctx.beginPath();let firstE=true;
+    for(let T=Tmin;T<=Tmax+0.001;T+=0.5){
+      const Wg=(4.186*hk-1.006*T)/(2501+1.86*T)*1000;
+      if(Wg<Wmin-0.5||Wg>Wmax+0.5){firstE=true;continue;}
+      const x=px(T),y=py(Wg);
+      if(firstE){ctx.moveTo(x,y);firstE=false;}else ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  ctx.fillStyle='#b45309';ctx.font='600 10px "Inter","Noto Sans KR",sans-serif';
+  ctx.textAlign='left';ctx.textBaseline='middle';
+  for(let hk=h_min;hk<=h_max;hk+=5){
+    let Tlbl=Tmin+0.5;let Wg=(4.186*hk-1.006*Tlbl)/(2501+1.86*Tlbl)*1000;
+    if(Wg<Wmin-0.5){const Wm=Wmin/1000;Tlbl=(4.186*hk-Wm*2501)/(1.006+Wm*1.86);Wg=Wmin;}
+    else if(Wg>Wmax+0.5){const Wm=Wmax/1000;Tlbl=(4.186*hk-Wm*2501)/(1.006+Wm*1.86);Wg=Wmax;}
+    if(Tlbl<Tmin||Tlbl>Tmax)continue;
+    ctx.fillText(hk,px(Tlbl)+3,py(Wg)+(Wg>=Wmax?6:-6));
+  }
+  ctx.fillStyle='#b45309';ctx.font='600 10px "Noto Sans KR",sans-serif';
+  ctx.textAlign='left';ctx.textBaseline='top';ctx.fillText('h (Kcal/kg)',mL+5,mT+5);
+
+  // 백연 발생 영역 음영 + 라벨
+  let plumeArea = null;  // 음영 영역의 가장 큰 부분 중심
+  if(s.j_nocoil.dw<0){
+    ctx.fillStyle='rgba(239,68,68,0.18)';
+    const seg=200,segs=[];
+    for(let i=0;i<=seg;i++){
+      const f=i/seg,T=s.DB1+(s.DB2-s.DB1)*f,Wg=(s.W1+(s.W2-s.W1)*f)*1000;
+      const Wsg=W_sat(T,s.P)*1000;
+      segs.push({T,Wg,Wsg,over:Wg>Wsg});
+    }
+    let inOver=false, overStart=-1;
+    let largestSpan=0, largestCenter=-1;
+    ctx.beginPath();
+    for(let i=0;i<segs.length;i++){
+      if(segs[i].over&&!inOver){ctx.moveTo(px(segs[i].T),py(segs[i].Wg));inOver=true;overStart=i;}
+      else if(segs[i].over)ctx.lineTo(px(segs[i].T),py(segs[i].Wg));
+      else if(!segs[i].over&&inOver){
+        for(let j=i-1;j>=overStart;j--)ctx.lineTo(px(segs[j].T),py(segs[j].Wsg));
+        ctx.closePath();ctx.fill();ctx.beginPath();inOver=false;
+        const span = (i-1) - overStart;
+        if(span>largestSpan){largestSpan=span;largestCenter=(overStart+(i-1))/2;}
+      }
+    }
+    if(inOver){
+      for(let j=segs.length-1;j>=overStart;j--)ctx.lineTo(px(segs[j].T),py(segs[j].Wsg));
+      ctx.closePath();ctx.fill();
+      const span = (segs.length-1) - overStart;
+      if(span>largestSpan){largestSpan=span;largestCenter=(overStart+(segs.length-1))/2;}
+    }
+    if(largestCenter>=0){
+      const idx = Math.round(largestCenter);
+      const Tc = segs[idx].T;
+      // 라벨 위치: 음영의 중간 높이 (혼합선과 포화선의 중간)
+      const Wc = (segs[idx].Wg + segs[idx].Wsg)/2;
+      plumeArea = {x:px(Tc), y:py(Wc), Tc, Wc};
+    }
+  }
+
+  // 과정선
+  function L(p1,p2,c,d,w){ctx.strokeStyle=c;ctx.lineWidth=w||2;ctx.setLineDash(d||[]);ctx.beginPath();ctx.moveTo(px(p1.T),py(p1.W*1000));ctx.lineTo(px(p2.T),py(p2.W*1000));ctx.stroke();ctx.setLineDash([]);}
+  L({T:s.DB1,W:s.W1},{T:s.DB2,W:s.W2},'#1d4ed8',[8,4],1.5);
+  L({T:s.DB2,W:s.W2},{T:s.DB3,W:s.W3},'#059669',null,2.4);
+  L({T:s.DB1,W:s.W1},{T:s.DB2,W:s.W2},'#dc2626',[3,5],2.0);
+  L({T:s.DB1,W:s.W1},{T:s.DB3,W:s.W3},'#059669',[3,5],2.0);
+
+  // ============================================================
+  // 점 그리기 + 라벨 8방향 충돌회피
+  // ============================================================
+  ctx.font='700 11.5px "Noto Sans KR",sans-serif';
+  
+  const points = [
+    {x:px(s.DB1), y:py(s.W1*1000), color:'#1d4ed8', label:'① 외기 '+fmt(s.DB1,1)+'°C, '+fmt(s.RH1*100,0)+'%RH'},
+    {x:px(s.DB2), y:py(s.W2*1000), color:'#dc2626', label:'② CT 토출 '+fmt(s.DB2,1)+'°C (포화)'},
+    {x:px(s.DB3), y:py(s.W3*1000), color:'#059669', label:'③ 코일 토출 '+fmt(s.DB3,1)+'°C, '+fmt(s.RH3*100,0)+'%RH'},
+    {x:px(s.T4),  y:py(s.W4*1000), color:'#9333ea', label:'④ 혼합점 '+fmt(s.T4,1)+'°C, '+fmt(s.RH4*100,0)+'%RH'}
+  ];
+  
+  // 각 라벨의 박스 크기 계산
+  points.forEach(p=>{p.tw = ctx.measureText(p.label).width; p.boxW = p.tw + 12; p.boxH = 20;});
+  
+  // 8방향 후보 (dist=라벨 박스와 점 사이 거리)
+  const dist = 28;
+  const dirs = [
+    {name:'NE', dx: dist*0.7,  dy:-dist*0.7, anchor:'left',   base:'bottom'},
+    {name:'E',  dx: dist,      dy: 0,        anchor:'left',   base:'middle'},
+    {name:'SE', dx: dist*0.7,  dy: dist*0.7, anchor:'left',   base:'top'},
+    {name:'S',  dx: 0,         dy: dist,     anchor:'center', base:'top'},
+    {name:'SW', dx:-dist*0.7,  dy: dist*0.7, anchor:'right',  base:'top'},
+    {name:'W',  dx:-dist,      dy: 0,        anchor:'right',  base:'middle'},
+    {name:'NW', dx:-dist*0.7,  dy:-dist*0.7, anchor:'right',  base:'bottom'},
+    {name:'N',  dx: 0,         dy:-dist,     anchor:'center', base:'bottom'}
+  ];
+  
+  // 박스 좌표 계산 helper
+  function boxRect(p, d){
+    const cx = p.x + d.dx, cy = p.y + d.dy;
+    let bx, by;
+    if(d.anchor==='left') bx = cx - 4;
+    else if(d.anchor==='right') bx = cx - p.boxW + 4;
+    else bx = cx - p.boxW/2;
+    if(d.base==='middle') by = cy - p.boxH/2;
+    else if(d.base==='top') by = cy - 2;
+    else by = cy - p.boxH + 2;
+    return {x:bx, y:by, w:p.boxW, h:p.boxH, cx, cy};
+  }
+  
+  // 박스 교차 체크
+  function rectOverlap(a,b){
+    return !(a.x+a.w < b.x-4 || b.x+b.w < a.x-4 || a.y+a.h < b.y-4 || b.y+b.h < a.y-4);
+  }
+  
+  // 라인 세그먼트 — 라벨이 처리선과 교차하면 페널티
+  const lines = [
+    {x1:px(s.DB1), y1:py(s.W1*1000), x2:px(s.DB2), y2:py(s.W2*1000)},  // ①-②
+    {x1:px(s.DB2), y1:py(s.W2*1000), x2:px(s.DB3), y2:py(s.W3*1000)},  // ②-③
+    {x1:px(s.DB1), y1:py(s.W1*1000), x2:px(s.DB3), y2:py(s.W3*1000)}   // ①-③
+  ];
+  
+  // 점-라인 거리
+  function distRectToLine(r, l){
+    // 박스 중심과 라인의 최소거리 — 근사
+    const cx = r.x + r.w/2, cy = r.y + r.h/2;
+    const dx = l.x2-l.x1, dy = l.y2-l.y1;
+    const len2 = dx*dx+dy*dy;
+    if(len2 < 1e-6) return Math.hypot(cx-l.x1, cy-l.y1);
+    let t = ((cx-l.x1)*dx + (cy-l.y1)*dy)/len2;
+    t = Math.max(0, Math.min(1, t));
+    const px2 = l.x1+t*dx, py2 = l.y1+t*dy;
+    return Math.hypot(cx-px2, cy-py2);
+  }
+  
+  // 각 점의 라벨 위치를 그리디로 결정 (이미 배치된 라벨 박스 회피)
+  const placedBoxes = [];
+  
+  points.forEach((p, idx)=>{
+    let bestDir = null, bestScore = -Infinity;
+    for(const d of dirs){
+      const box = boxRect(p, d);
+      let score = 100;
+      
+      // 1. 차트 경계 침범 페널티
+      if(box.x < mL+5) score -= (mL+5 - box.x)*5;
+      if(box.x+box.w > W-mR-5) score -= ((box.x+box.w) - (W-mR-5))*5;
+      if(box.y < mT+5) score -= (mT+5 - box.y)*5;
+      if(box.y+box.h > H-mB-5) score -= ((box.y+box.h) - (H-mB-5))*5;
+      
+      // 2. 다른 점과의 거리 (가까우면 페널티)
+      for(const other of points){
+        if(other === p) continue;
+        const cx = box.x + box.w/2, cy = box.y + box.h/2;
+        const d2 = Math.hypot(cx-other.x, cy-other.y);
+        if(d2 < 25) score -= (25-d2)*3;
+      }
+      
+      // 3. 이미 배치된 라벨박스와 겹침 페널티
+      for(const placed of placedBoxes){
+        if(rectOverlap(box, placed)) score -= 200;
+        else {
+          const cx1 = box.x+box.w/2, cy1 = box.y+box.h/2;
+          const cx2 = placed.x+placed.w/2, cy2 = placed.y+placed.h/2;
+          const d3 = Math.hypot(cx1-cx2, cy1-cy2);
+          if(d3 < 40) score -= (40-d3)*2;
+        }
+      }
+      
+      // 4. 처리선(혼합선·과정선)과 너무 가까우면 페널티 (선이 라벨 위로 지나가는 것 방지)
+      for(const ln of lines){
+        const dL = distRectToLine(box, ln);
+        if(dL < 12) score -= (12-dL)*4;
+      }
+      
+      // 5. 백연영역 라벨과 겹침 회피
+      if(plumeArea){
+        const cx = box.x+box.w/2, cy = box.y+box.h/2;
+        const d4 = Math.hypot(cx-plumeArea.x, cy-plumeArea.y);
+        if(d4 < 50) score -= (50-d4)*3;
+      }
+      
+      // 선호 방향 (점 색깔별로 약간의 기본 방향 가산)
+      if(p.label.startsWith('①') && d.name==='SW') score += 10;
+      if(p.label.startsWith('②') && d.name==='NW') score += 10;
+      if(p.label.startsWith('③') && d.name==='SE') score += 10;
+      if(p.label.startsWith('④') && d.name==='E') score += 10;
+      
+      if(score > bestScore){bestScore = score; bestDir = d;}
+    }
+    p.dir = bestDir;
+    p.box = boxRect(p, bestDir);
+    placedBoxes.push(p.box);
+  });
+  
+  // 백연 라벨 위치 결정 (점 라벨들 회피)
+  if(plumeArea){
+    const candidates = [
+      {dx:0, dy:-25, anchor:'center', base:'bottom'},
+      {dx:0, dy:25,  anchor:'center', base:'top'},
+      {dx:-40,dy:-25,anchor:'right', base:'bottom'},
+      {dx:40,dy:-25, anchor:'left',  base:'bottom'},
+      {dx:0, dy:0,   anchor:'center', base:'middle'}  // 내부
+    ];
+    ctx.font='700 11px "Noto Sans KR",sans-serif';
+    const plumeText = '⚠ 백연 발생 구간';
+    const tw = ctx.measureText(plumeText).width;
+    const boxW = tw + 12, boxH = 20;
+    let bestC = null, bestS = -Infinity;
+    for(const c of candidates){
+      const cx = plumeArea.x + c.dx, cy = plumeArea.y + c.dy;
+      let bx;
+      if(c.anchor==='left') bx = cx - 4;
+      else if(c.anchor==='right') bx = cx - boxW + 4;
+      else bx = cx - boxW/2;
+      const by = (c.base==='middle')?cy-boxH/2:(c.base==='top'?cy:cy-boxH);
+      const box = {x:bx, y:by, w:boxW, h:boxH};
+      let score = 100;
+      if(box.x < mL+5) score -= (mL+5-box.x)*5;
+      if(box.x+box.w > W-mR-5) score -= ((box.x+box.w)-(W-mR-5))*5;
+      if(box.y < mT+5) score -= (mT+5-box.y)*5;
+      for(const pb of placedBoxes){
+        if(rectOverlap(box, pb)) score -= 200;
+      }
+      if(score > bestS){bestS = score; bestC = {c, box, cx, cy};}
+    }
+    plumeArea.label = bestC;
+  }
+
+  // ============================================================
+  // 실제 점·라벨·연결선 그리기 (점이 라벨 위에 그려지도록 라벨 먼저)
+  // ============================================================
+  function rrect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.lineTo(x+w-r,y);c.quadraticCurveTo(x+w,y,x+w,y+r);c.lineTo(x+w,y+h-r);c.quadraticCurveTo(x+w,y+h,x+w-r,y+h);c.lineTo(x+r,y+h);c.quadraticCurveTo(x,y+h,x,y+h-r);c.lineTo(x,y+r);c.quadraticCurveTo(x,y,x+r,y);c.closePath();}
+  
+  // 1) 라벨 박스부터 그리기
+  points.forEach(p=>{
+    // 연결선
+    ctx.strokeStyle=p.color;ctx.lineWidth=1;ctx.setLineDash([2,2]);
+    ctx.beginPath();ctx.moveTo(p.x,p.y);
+    const lcx = p.box.x + p.box.w/2;
+    const lcy = p.box.y + p.box.h/2;
+    ctx.lineTo(lcx, lcy);ctx.stroke();ctx.setLineDash([]);
+    // 박스
+    ctx.fillStyle='rgba(255,255,255,0.95)';
+    ctx.strokeStyle=p.color;ctx.lineWidth=1.5;
+    rrect(ctx, p.box.x, p.box.y, p.box.w, p.box.h, 5);
+    ctx.fill();ctx.stroke();
+    // 글자
+    ctx.fillStyle=p.color;
+    ctx.font='700 11.5px "Noto Sans KR",sans-serif';
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(p.label, p.box.x+p.box.w/2, p.box.y+p.box.h/2);
+  });
+  
+  // 2) 점 그리기 (라벨 위에 표시)
+  points.forEach(p=>{
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(p.x,p.y,8.5,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,6.5,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y,6.5,0,Math.PI*2);ctx.stroke();
+  });
+  
+  // 3) 백연 라벨 그리기
+  if(plumeArea && plumeArea.label){
+    const lbl = plumeArea.label;
+    // 외부 라벨이면 연결선
+    if(Math.hypot(lbl.cx - plumeArea.x, lbl.cy - plumeArea.y) > 5){
+      ctx.strokeStyle='#dc2626';ctx.lineWidth=1;ctx.setLineDash([2,2]);
+      ctx.beginPath();ctx.moveTo(plumeArea.x, plumeArea.y);
+      ctx.lineTo(lbl.box.x+lbl.box.w/2, lbl.box.y+lbl.box.h/2);
+      ctx.stroke();ctx.setLineDash([]);
+    }
+    ctx.fillStyle='rgba(254,226,226,0.95)';
+    ctx.strokeStyle='#dc2626';ctx.lineWidth=1.5;
+    rrect(ctx, lbl.box.x, lbl.box.y, lbl.box.w, lbl.box.h, 5);
+    ctx.fill();ctx.stroke();
+    ctx.fillStyle='#dc2626';
+    ctx.font='700 11px "Noto Sans KR",sans-serif';
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText('⚠ 백연 발생 구간', lbl.box.x+lbl.box.w/2, lbl.box.y+lbl.box.h/2);
+  }
+}
+
+/* ============================================================
+ * 계산서 출력 — 별도 창
+ * ============================================================ */
+function openReport(){
+  if(!lastState) compute();
+  const s = lastState;
+  const series = $('series').value;
+  const model = $('model').value;
+  const mdat = SERIES_DB[series][model];
+  const coil = COIL[mdat.coil];
+  const today = new Date();
+  const dateStr = today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
+  
+  // 결과 판정
+  const ok_n = s.j_nocoil.dw>0, ok_c = s.j_coil.dw>0;
+  const conclusion = (s.j_nocoil.dw<0 && ok_c) 
+    ? '본 외기조건에서 백연감소코일 <b>미적용 시 백연이 발생</b>하나, 위 사양의 코일을 적용하면 <b>백연이 완전히 해소</b>됩니다.'
+    : (ok_n && ok_c)
+      ? '본 외기조건은 코일 없이도 백연이 발생하지 않으며, 코일 적용 시 추가 안전여유가 확보됩니다.'
+      : '<span style="color:#b91c1c">백연감소코일을 적용해도 백연이 잔존합니다. 출구 RH 목표 하향 또는 코일 능력 증대를 검토하십시오.</span>';
+  
+  // 새 창 열기
+  const win = window.open('', '_blank', 'width=900,height=1280,scrollbars=yes');
+  if(!win){alert('팝업 차단을 해제해 주세요.');return;}
+  
+  // 임시 캔버스에서 차트 그려 PNG 추출
+  const tmpCv = document.createElement('canvas');
+  tmpCv.style.width = '760px';
+  tmpCv.width = 760*2; tmpCv.height = 380*2; tmpCv.style.height = '380px';
+  // 임시 캔버스에 그리기 위해 임시로 body에 attach
+  tmpCv.style.position='absolute';tmpCv.style.left='-9999px';
+  document.body.appendChild(tmpCv);
+  // clientWidth 확보 위해
+  setTimeout(()=>{
+    draw(s, tmpCv, {height: 380});
+    const chartImg = tmpCv.toDataURL('image/png');
+    document.body.removeChild(tmpCv);
+    
+    const html = buildReportHTML(s, series, model, mdat, coil, dateStr, chartImg, conclusion);
+    win.document.write(html);
+    win.document.close();
+  }, 50);
+}
+
+function buildReportHTML(s, series, model, mdat, coil, dateStr, chartImg, conclusion){
+  const fmtL = (x,d)=>d==null?fmtN(x,0):fmt(x,d);
+  // 백연 판정 박스 색상
+  const ok_n = s.j_nocoil.dw>0, ok_c = s.j_coil.dw>0;
+  
+  return `<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8">
+<title>백연감소코일 설계 계산서 - ${model}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  @page { size: A4; margin: 10mm 12mm; }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{font-family:'Noto Sans KR','Inter',sans-serif;color:#0f172a;background:#fff;
+    font-size:9.5pt;line-height:1.35;font-feature-settings:'tnum' 1;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .page{width:186mm;margin:0 auto;background:#fff;padding:0}
+  .header{display:flex;justify-content:space-between;align-items:flex-end;
+    border-bottom:2.5pt solid #1e40af;padding-bottom:5pt;margin-bottom:6pt}
+  .header .title h1{font-size:14pt;font-weight:700;color:#1e40af;letter-spacing:-0.3pt}
+  .header .title .sub{font-size:8pt;color:#64748b;margin-top:2pt}
+  .header .meta{font-size:8pt;color:#475569;text-align:right;line-height:1.5}
+  .header .meta b{color:#1e40af}
+  
+  .section{margin-bottom:5pt}
+  .section h2{font-size:9.5pt;font-weight:700;color:#fff;background:#1e40af;
+    padding:2.5pt 7pt;border-radius:2.5pt;display:flex;align-items:center;gap:5pt;margin-bottom:4pt}
+  .section h2 .num{background:rgba(255,255,255,0.25);width:14pt;height:14pt;border-radius:2pt;
+    display:inline-flex;align-items:center;justify-content:center;font-size:8.5pt;font-weight:800}
+  .section .body{padding:0 1pt}
+  
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:5pt}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5pt}
+  .grid41{display:grid;grid-template-columns:4fr 1fr;gap:5pt}
+  
+  table.spec{width:100%;border-collapse:collapse;font-size:8.5pt}
+  table.spec th,table.spec td{border:0.5pt solid #cbd5e1;padding:1.8pt 4pt;text-align:right}
+  table.spec th{background:#dbeafe;color:#1e3a8a;font-weight:600;text-align:center;font-size:8pt}
+  table.spec td:first-child{text-align:left;background:#f8fafc;font-weight:500;color:#334155}
+  table.spec td.calc{background:#ecfdf5;font-weight:600;color:#047857}
+  table.spec tr.hdr td{background:#e0e7ff;font-weight:700;color:#1e3a8a;text-align:center}
+  
+  .interp{background:#fffbeb;border:0.5pt solid #fde68a;border-left:2.5pt solid #f59e0b;
+    padding:3.5pt 5pt;font-size:8pt;color:#92400e;border-radius:0 2pt 2pt 0;line-height:1.5;margin-top:3pt}
+  .interp b{color:#78350f}
+  .interp::before{content:'💡 ';font-size:9pt}
+  
+  .judge-box{padding:4pt 7pt;border-radius:3pt;text-align:center}
+  .judge-box.bad{background:#fef2f2;border:0.5pt solid #fca5a5}
+  .judge-box.ok{background:#ecfdf5;border:0.5pt solid #86efac}
+  .judge-box .icon{display:inline-block;width:16pt;height:16pt;border-radius:50%;color:#fff;
+    line-height:16pt;font-size:11pt;font-weight:800;margin-right:3pt;vertical-align:middle}
+  .judge-box.bad .icon{background:#dc2626}
+  .judge-box.ok .icon{background:#059669}
+  .judge-box .verdict{font-size:10.5pt;font-weight:700;display:inline-block;vertical-align:middle}
+  .judge-box.bad .verdict{color:#b91c1c}
+  .judge-box.ok .verdict{color:#047857}
+  .judge-box .det{font-size:7.5pt;color:#64748b;margin-top:2pt}
+  
+  .chart-wrap{text-align:center;background:#fafbfc;border:0.5pt solid #e2e8f0;border-radius:3pt;padding:3pt}
+  .chart-wrap img{max-width:100%;height:auto}
+  
+  .conclusion{background:linear-gradient(135deg,#dbeafe 0%,#bfdbfe 100%);
+    border:1pt solid #60a5fa;border-radius:3pt;padding:6pt 9pt;font-size:9.5pt;color:#1e3a8a;line-height:1.55}
+  .conclusion .t{font-size:8.5pt;font-weight:700;color:#1e40af;margin-bottom:2.5pt;
+    text-transform:uppercase;letter-spacing:0.4pt}
+  .conclusion b{color:#1e3a8a;font-weight:700}
+  
+  .basis{background:#f8fafc;border:0.5pt solid #e2e8f0;border-radius:2pt;
+    padding:3.5pt 5pt;font-size:7.5pt;color:#475569;line-height:1.5;margin-top:3pt}
+  .basis b{color:#1e3a8a}
+  
+  .footer{margin-top:4pt;padding-top:3pt;border-top:0.5pt dashed #cbd5e1;
+    font-size:7pt;color:#94a3b8;text-align:center;line-height:1.4}
+  
+  .toolbar-print{margin:10mm auto 5mm;width:186mm;text-align:right;font-family:'Noto Sans KR',sans-serif}
+  .toolbar-print button{padding:6pt 14pt;background:#1d4ed8;color:#fff;border:none;border-radius:4pt;
+    font-size:9.5pt;font-weight:600;cursor:pointer;font-family:inherit;margin-left:4pt}
+  .toolbar-print button:hover{background:#1e40af}
+  .toolbar-print button.secondary{background:#fff;color:#1d4ed8;border:1pt solid #1d4ed8}
+  .toolbar-print button.secondary:hover{background:#f1f5f9}
+  
+  @media print {
+    .toolbar-print{display:none}
+    body{background:#fff}
+  }
+  
+  /* badge */
+  .bd{display:inline-block;padding:1pt 4pt;border-radius:2pt;font-size:7pt;font-weight:600;vertical-align:middle}
+  .bd.ok{background:#d1fae5;color:#047857}
+  .bd.bad{background:#fee2e2;color:#b91c1c}
+  .bd.warn{background:#fef3c7;color:#92400e}
+</style></head>
+<body>
+
+<div class="toolbar-print">
+  <button class="secondary" onclick="window.close()">닫기</button>
+  <button onclick="window.print()">🖨 인쇄하기</button>
+</div>
+
+<div class="page">
+
+<!-- 헤더 -->
+<div class="header">
+  <div class="title">
+    <h1>백연감소(방지) 코일 설계 계산서</h1>
+    <div class="sub">White Plume Prevention Coil Design Calculation Sheet · ASHRAE Hyland-Wexler 기준</div>
+  </div>
+  <div class="meta">
+    <b>모델</b> ${model} (${series} Series, ${mdat.crt} CRT)<br>
+    <b>발행일</b> ${dateStr}<br>
+    <b>대기압</b> ${s.P} kPa
+  </div>
+</div>
+
+<!-- ① 설계조건 -->
+<div class="section">
+  <h2><span class="num">①</span> 설계조건 (Design Conditions)</h2>
+  <div class="body grid2">
+    <div>
+      <table class="spec">
+        <tr class="hdr"><td colspan="3">운전 조건 (Operation)</td></tr>
+        <tr><td>냉각수 입구온도 Twi</td><td>${fmt(s.Tw_in,1)}</td><td>°C</td></tr>
+        <tr><td>냉각수 출구온도 Two</td><td>${fmt(s.Tw_in-s.dT,1)}</td><td>°C</td></tr>
+        <tr><td>냉각수 유량 L</td><td>${fmtN(s.Lpm,0)}</td><td>LPM</td></tr>
+        <tr><td>풍량 G</td><td>${fmtN(s.Cmm,0)}</td><td>CMM</td></tr>
+        <tr><td>냉각탑 능력 Q</td><td>${fmtN(s.Q_total,0)}</td><td>Kcal/hr</td></tr>
+        <tr><td>수공기비 N = Lw/Gw</td><td>${fmt(s.N,3)}</td><td>—</td></tr>
+      </table>
+    </div>
+    <div>
+      <table class="spec">
+        <tr class="hdr"><td colspan="3">외기 조건 (Ambient)</td></tr>
+        <tr><td>외기 건구온도 DB</td><td>${fmt(s.DB1,1)}</td><td>°C</td></tr>
+        <tr><td>외기 상대습도 RH</td><td>${fmt(s.RH1*100,0)}</td><td>%</td></tr>
+        <tr><td>절대습도 W₁</td><td>${fmt(s.W1*1000,3)}</td><td>g/kg</td></tr>
+        <tr><td>엔탈피 h₁ (=i₁)</td><td>${fmt(s.h1,3)}</td><td>Kcal/kg</td></tr>
+        <tr><td>습구온도 WB₁</td><td>${fmt(s.WB1,1)}</td><td>°C</td></tr>
+        <tr><td>코일 출구 RH 목표</td><td>${fmt(s.RH3*100,0)}</td><td>%</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="interp">
+    위 외기조건은 백연발생이 빈번한 <b>저온·고습 조건</b>(겨울철·환절기 새벽)입니다. 냉각수는 ${fmt(s.Tw_in,1)}°C로 들어와 ${fmt(s.Tw_in-s.dT,1)}°C로 나오면서 시간당 약 <b>${fmtN(s.Q_total,0)} Kcal</b>의 열을 공기에 방출합니다.
+  </div>
+</div>
+
+<!-- ② 토출공기 분석 -->
+<div class="section">
+  <h2><span class="num">②</span> 냉각탑 토출공기 분석 — 백연 발생 가능성</h2>
+  <div class="body grid41">
+    <div>
+      <table class="spec">
+        <tr class="hdr">
+          <td>상태점</td><td>건구온도</td><td>상대습도</td><td>절대습도</td><td>엔탈피</td><td>습구온도</td>
+        </tr>
+        <tr class="hdr" style="background:#f1f5f9;color:#475569">
+          <td></td><td>°C</td><td>%</td><td>g/kg</td><td>Kcal/kg</td><td>°C</td>
+        </tr>
+        <tr>
+          <td><b style="color:#1d4ed8">①</b> 외기 (Ambient)</td>
+          <td>${fmt(s.DB1,1)}</td><td>${fmt(s.RH1*100,0)}</td><td>${fmt(s.W1*1000,3)}</td>
+          <td>${fmt(s.h1,3)}</td><td>${fmt(s.WB1,1)}</td>
+        </tr>
+        <tr>
+          <td><b style="color:#dc2626">②</b> CT 토출 (포화)</td>
+          <td class="calc">${fmt(s.DB2,2)}</td><td>100.0</td>
+          <td class="calc">${fmt(s.W2*1000,3)}</td>
+          <td class="calc">${fmt(s.i2,3)}</td><td>${fmt(s.DB2,2)}</td>
+        </tr>
+      </table>
+    </div>
+    <div class="judge-box ${ok_n?'ok':'bad'}">
+      <div><span class="icon">${ok_n?'✓':'×'}</span><span class="verdict">${ok_n?'백연 없음':'백연 발생'}</span></div>
+      <div class="det">코일 미적용 시</div>
+      <div class="det">ΔW = <b>${fmt(Math.abs(s.j_nocoil.dw)*1000,2)} g/kg</b> ${ok_n?'여유':'초과'}</div>
+      <div class="det">@ T ≈ ${fmt(s.j_nocoil.T,1)}°C</div>
+    </div>
+  </div>
+  <div class="interp">
+    냉각탑 출구공기 ②는 에너지 평형 <code style="background:#fef3c7;padding:0 3pt">i₂ = i₁ + N·ΔT = ${fmt(s.h1,2)} + ${fmt(s.N,3)}×${fmt(s.dT,1)} = ${fmt(s.i2,2)} Kcal/kg</code> 으로 산출됩니다. 100% 포화공기로서 절대습도가 <b>${fmt(s.W2*1000,2)} g/kg</b>까지 올라가, 외기 ${fmt(s.W1*1000,2)} g/kg과 섞이는 도중 <b>${ok_n?'안정':'포화한계를 초과'}</b>합니다. ${ok_n?'':'→ 시각적 백연 발생 메커니즘 성립.'}
+  </div>
+</div>
+
+<!-- ③ 코일 사양 + 선정 근거 -->
+<div class="section">
+  <h2><span class="num">③</span> 백연감소코일 사양 및 선정 근거</h2>
+  <div class="body grid2">
+    <div>
+      <table class="spec">
+        <tr class="hdr"><td colspan="3">코일 사양 (도면 기준)</td></tr>
+        <tr><td>적용 모델</td><td colspan="2" style="text-align:center;color:#1e40af;font-weight:700">${model}</td></tr>
+        <tr><td>튜브 외경</td><td colspan="2" style="text-align:center">${s.tube}</td></tr>
+        <tr><td>ROW 수</td><td>${s.row_n}</td><td>열</td></tr>
+        <tr><td>PASS 단수</td><td>${s.PASS}</td><td>단</td></tr>
+        <tr><td>유효길이 EL</td><td>${fmtN(s.EL,0)}</td><td>mm</td></tr>
+        <tr><td>튜브피치 Pt</td><td>${fmt(s.Pt,1)}</td><td>mm</td></tr>
+        <tr><td>코일 SET 수</td><td>${s.qty}</td><td>조</td></tr>
+        <tr><td>전면면적 (전체)</td><td>${fmt(s.A_face,3)}</td><td>m²</td></tr>
+      </table>
+    </div>
+    <div>
+      <table class="spec">
+        <tr class="hdr"><td colspan="3">선정 결과 (Performance)</td></tr>
+        <tr><td>코일 출구 건구온도 DB₃</td><td class="calc">${fmt(s.DB3,2)}</td><td>°C</td></tr>
+        <tr><td>코일 출구 상대습도</td><td>${fmt(s.RH3*100,0)}</td><td>%</td></tr>
+        <tr><td>가열량 ΔT (DB₃−DB₂)</td><td>${fmt(s.DB3-s.DB2,2)}</td><td>°C</td></tr>
+        <tr><td>소요능력 Qc</td><td class="calc">${fmtN(s.Qc,0)}</td><td>Kcal/hr</td></tr>
+        <tr><td>코일 SET당 능력</td><td>${fmtN(s.Qc/s.qty,0)}</td><td>Kcal/hr·조</td></tr>
+        <tr><td>전면 풍속</td><td>${fmt(s.v_face,2)}</td><td>m/s</td></tr>
+        <tr><td>LMTD (대향류)</td><td>${fmt(s.LMTD,2)}</td><td>°C</td></tr>
+        <tr><td>수측 ΔTw</td><td>${fmt(s.dTw,3)}</td><td>°C</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="basis">
+    <b>📐 선정 근거.</b> 카탈로그 정격(<b>${mdat.crt} CRT, ${mdat.lpm.toLocaleString()} LPM, ${mdat.cmm.toLocaleString()} CMM</b>)에 대응하는 도면(${mdat.coil.replace(/_/g,'-')}) 코일사양 <b>${s.tube} × ${s.row_n}R × ${s.PASS}P × ${fmtN(s.EL,0)}EL × ${s.qty}SET</b> 적용. 전면풍속 ${fmt(s.v_face,2)} m/s는 ${s.v_face>=1.8 && s.v_face<=3.0?'<span class="bd ok">권장범위 (2.0~3.0 m/s) 정상</span>':s.v_face>3.0?'<span class="bd warn">권장 상한 초과</span>':'<span class="bd warn">권장 하한 미달</span>'}. LMTD ${fmt(s.LMTD,1)}°C로 ${s.LMTD>=10?'<span class="bd ok">열교환 충분</span>':'<span class="bd warn">열교환 여유 적음</span>'}. 출구 RH ${fmt(s.RH3*100,0)}% 설계는 백연감소 표준값(80~85%) ${s.RH3>=0.80&&s.RH3<=0.86?'<span class="bd ok">적정</span>':'<span class="bd warn">재검토 권장</span>'}.
+  </div>
+</div>
+
+<!-- ④ 코일 적용 후 검토 -->
+<div class="section">
+  <h2><span class="num">④</span> 코일 적용 후 — 백연 발생 검토</h2>
+  <div class="body grid41">
+    <div>
+      <table class="spec">
+        <tr class="hdr">
+          <td>상태점</td><td>건구온도</td><td>상대습도</td><td>절대습도</td><td>엔탈피</td>
+        </tr>
+        <tr>
+          <td><b style="color:#1d4ed8">①</b> 외기</td>
+          <td>${fmt(s.DB1,1)} °C</td><td>${fmt(s.RH1*100,0)} %</td><td>${fmt(s.W1*1000,3)} g/kg</td><td>${fmt(s.h1,3)}</td>
+        </tr>
+        <tr>
+          <td><b style="color:#dc2626">②</b> CT 토출 (포화)</td>
+          <td>${fmt(s.DB2,2)} °C</td><td>100.0 %</td><td>${fmt(s.W2*1000,3)} g/kg</td><td>${fmt(s.i2,3)}</td>
+        </tr>
+        <tr class="hdr" style="background:#dcfce7;color:#047857">
+          <td><b>③</b> 코일 토출 (가열후)</td>
+          <td><b>${fmt(s.DB3,2)} °C</b></td><td><b>${fmt(s.RH3*100,0)} %</b></td><td><b>${fmt(s.W3*1000,3)} g/kg</b></td><td><b>${fmt(s.h3,3)}</b></td>
+        </tr>
+      </table>
+    </div>
+    <div class="judge-box ${ok_c?'ok':'bad'}">
+      <div><span class="icon">${ok_c?'✓':'×'}</span><span class="verdict">${ok_c?'백연 없음':'백연 발생'}</span></div>
+      <div class="det">코일 적용 시</div>
+      <div class="det">ΔW = <b>${fmt(Math.abs(s.j_coil.dw)*1000,2)} g/kg</b> ${ok_c?'여유':'초과'}</div>
+      <div class="det">@ T ≈ ${fmt(s.j_coil.T,1)}°C</div>
+    </div>
+  </div>
+  <div class="interp">
+    코일이 토출공기를 <b>${fmt(s.DB2,1)}°C → ${fmt(s.DB3,1)}°C</b> 로 <b>${fmt(s.DB3-s.DB2,2)}°C 가열</b>(현열만 — W 불변)합니다. 이로써 외기와의 혼합선이 ${ok_c?'<b>포화선 아래쪽으로 안전하게</b> 위치':'여전히 포화선과 교차'}하여 ${ok_c?'백연이 발생하지 않습니다':'백연이 잔존합니다 — 설계 재검토 필요'}.
+    개선량 = ${fmt((s.j_coil.dw-s.j_nocoil.dw)*1000,2)} g/kg.
+  </div>
+</div>
+
+<!-- ⑤ 습공기선도 -->
+<div class="section">
+  <h2><span class="num">⑤</span> 습공기선도 (Psychrometric Chart)</h2>
+  <div class="body chart-wrap">
+    <img src="${chartImg}" alt="Psychrometric Chart">
+  </div>
+</div>
+
+<!-- ⑥ 결론 -->
+<div class="conclusion">
+  <div class="t">결론 (Conclusion)</div>
+  외기 <b>${fmt(s.DB1,1)}°C, ${fmt(s.RH1*100,0)}%RH</b> 조건에서 <b>${model}</b> 냉각탑에 위 사양의 <b>백연감소코일</b>(${s.tube} × ${s.row_n}R × ${s.PASS}P × ${fmtN(s.EL,0)}EL × ${s.qty}SET, 소요능력 <b>${fmtN(s.Qc,0)} Kcal/hr</b>)을 설치하면, ${conclusion}
+</div>
+
+<div class="footer">
+  계산 근거: ASHRAE Handbook Fundamentals · Hyland-Wexler 포화증기압식 · 표준대기압 ${s.P} kPa · CT 출구 100% 포화 가정 · 코일은 현열변화로 모델링<br>
+  본 계산서는 자동계산 시스템 v3.0 결과이며, 실제 설계 시 코일 핀피치·핀높이·압력손실 등 상세사양 검토는 별도로 수행되어야 합니다.
+</div>
+
+</div>
+</body></html>`;
+}
+
+/* ============================================================
+ * Init
+ * ============================================================ */
+function bindAll(){
+  populateSeries();onModelChange();
+  document.querySelectorAll('input,select').forEach(el=>{
+    el.addEventListener('input',compute);el.addEventListener('change',compute);
+  });
+  window.addEventListener('resize',()=>{if(lastState)draw(lastState,$('psy'));});
+  compute();
+}
+document.addEventListener('DOMContentLoaded',bindAll);
+</script>
+</body>
+</html>
